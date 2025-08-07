@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Technical Dashboard with Find & Replace</title>
+    <style>
+        :root {
+            --primary: #00f0ff;
+            --secondary: #0066ff;
+            --dark-bg: #0a1020;
+            --dark-secondary: #14213d;
+            --light-text: #e6f1ff;
+            --accent: #64ffda;
+            --error: #ff4d4d;
+        }
+        
+        body {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(to bottom, rgba(10, 16, 32, 0.3), rgba(10, 16, 32, 1)),
+                url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cG9seWdvbiBmaWxsPSJub25lIiBzdHJva2U9IiMwMGYwZmYiIHN0cm9rZS13aWR0aD0iMC4yIiBwb2ludHM9IjAsNjAgNjAsMCA2MCw2MCAwLDAiLz48L3N2Zz4=');
+            background-blend-mode: overlay;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            background: rgba(20, 33, 61, 0.5);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            box-shadow: 0 8px 32px rgba(2, 12, 27, 0.5);
+            backdrop-filter: blur(8px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        h1 {
+            color: transparent;
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(120deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+        
+        .subtitle {
+            color: var(--primary);
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        button {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(0, 102, 255, 0.1));
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            min-width: 180px;
+            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 102, 255, 0.3);
+            color: white;
+        }
+        
+        .find-replace-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(20, 33, 61, 0.3);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            flex-wrap: wrap;
+        }
+        
+        .find-replace-section input {
+            padding: 0.75rem;
+            background: rgba(20, 33, 61, 0.7);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 6px;
+            color: var(--light-text);
+            font-family: inherit;
+            font-size: 1rem;
+            min-width: 200px;
+        }
+        
+        .find-replace-section input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(100, 255, 218, 0.3);
+        }
+        
+        .view-box {
+            background: rgba(20, 33, 61, 0.7);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-height: 300px;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(2, 12, 27, 0.5);
+            backdrop-filter: blur(5px);
+            overflow: hidden;
+        }
+        
+        .view-content {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            color: var(--light-text);
+            white-space: pre-wrap;
+            overflow-x: auto;
+            padding: 0.75rem;
+            background: rgba(10, 16, 32, 0.5);
+            border-radius: 6px;
+            min-height: 200px;
+            line-height: 1.6;
+            tab-size: 2;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(100, 255, 218, 0.1);
+            border: 1px solid var(--accent);
+            padding: 0.15rem 0.3rem;
+            font-size: 0.65rem;
+            color: var(--accent);
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(100, 255, 218, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: rgba(230, 241, 255, 0.7);
+            border-top: 1px solid rgba(0, 240, 255, 0.1);
+            padding-top: 0.75rem;
+        }
+        
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { 
+                transform: translateY(100vh) translateX(0) scale(0.5); 
+                opacity: 0; 
+            }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { 
+                transform: translateY(-20vh) translateX(100px) scale(1.2); 
+                opacity: 0; 
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls, .find-replace-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .find-replace-section input {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1>Performance</h1>
+            <p class="subtitle">Social Media Servives</p>
+        </header>
+        
+        <div class="controls">
+            <button id="btn-analyze" onclick="analyzeData()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    <line x1="8" y1="10" x2="16" y2="10"></line>
+                    <line x1="8" y1="14" x2="12" y2="14"></line>
+                    <line x1="8" y1="8" x2="12" y2="8"></line>
+                </svg>
+                FETCH DATA
+            </button>
+            <button id="btn-clear" onclick="clearOutput()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                    <line x1="18" y1="9" x2="12" y2="15"></line>
+                    <line x1="12" y1="9" x2="18" y2="15"></line>
+                </svg>
+                CLEAR OUTPUT
+            </button>
+            <button id="btn-reset" onclick="Resetbtn()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                SYSTEM RESET
+            </button>
+        </div>
+
+        <div class="find-replace-section">
+            <input type="text" id="find-text" placeholder="Find text..." />
+            <input type="text" id="replace-text" placeholder="Replace with..." />
+            <button onclick="findAndReplace()" style="min-width: 120px; padding: 0.75rem 1rem;">
+                REPLACE ALL
+            </button>
+            <button onclick="openAddForm()" style="min-width: 50px; padding: 0.75rem 1rem; background: var(--accent); color: var(--dark-bg);">
+                +
+            </button>
+        </div>
+        
+        <!-- Add Form Modal -->
+        <div id="add-form-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 1000; justify-content: center; align-items: center;">
+            <div style="background: var(--dark-secondary); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--primary); max-width: 175px; width: 42.5%;">
+                <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 0.375rem; font-size: 0.825rem;">Add New Entry</h3>
+                <form id="add-data-form" onsubmit="submitFormData(event)">
+                    <div style="margin-bottom: 0.25rem;">
+                        <label style="display: block; margin-bottom: 0.125rem; color: var(--light-text); font-size: 0.7rem;">URL:</label>
+                        <input type="text" id="url-input" required style="width: 100%; padding: 0.2rem; background: rgba(20, 33, 61, 0.7); border: 1px solid var(--primary); color: var(--light-text); border-radius: 2px; font-size: 0.675rem;">
+                    </div>
+                    <div style="margin-bottom: 0.25rem;">
+                        <label style="display: block; margin-bottom: 0.125rem; color: var(--light-text); font-size: 0.7rem;">View:</label>
+                        <input type="text" id="view-input" style="width: 100%; padding: 0.2rem; background: rgba(20, 33, 61, 0.7); border: 1px solid var(--primary); color: var(--light-text); border-radius: 2px; font-size: 0.675rem;">
+                    </div>
+                    <div style="margin-bottom: 0.25rem;">
+                        <label style="display: block; margin-bottom: 0.125rem; color: var(--light-text); font-size: 0.7rem;">MQ:</label>
+                        <input type="text" id="mq-input" style="width: 100%; padding: 0.2rem; background: rgba(20, 33, 61, 0.7); border: 1px solid var(--primary); color: var(--light-text); border-radius: 2px; font-size: 0.675rem;">
+                    </div>
+                    <div style="margin-bottom: 0.25rem;">
+                        <label style="display: block; margin-bottom: 0.125rem; color: var(--light-text); font-size: 0.7rem;">HQ:</label>
+                        <input type="text" id="hq-input" style="width: 100%; padding: 0.2rem; background: rgba(20, 33, 61, 0.7); border: 1px solid var(--primary); color: var(--light-text); border-radius: 2px; font-size: 0.675rem;">
+                    </div>
+                    <div style="margin-bottom: 0.375rem;">
+                        <label style="display: block; margin-bottom: 0.125rem; color: var(--light-text); font-size: 0.7rem;">Share:</label>
+                        <input type="text" id="share-input" style="width: 100%; padding: 0.2rem; background: rgba(20, 33, 61, 0.7); border: 1px solid var(--primary); color: var(--light-text); border-radius: 2px; font-size: 0.675rem;">
+                    </div>
+                    <div style="display: flex; gap: 0.25rem; justify-content: flex-end;">
+                        <button type="button" onclick="closeAddForm()" style="background: var(--error); color: white; padding: 0.15rem 0.3rem; border: none; border-radius: 2px; cursor: pointer; font-size: 0.6rem; min-width: 50px;">
+                            Cancel
+                        </button>
+                        <button type="submit" style="background: var(--accent); color: var(--dark-bg); padding: 0.2rem 0.5rem; border: none; border-radius: 2px; cursor: pointer; font-size: 0.65rem; min-width: 55px; white-space: nowrap;">
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="view-box">
+            <div style="position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; z-index: 2;">
+                <button class="copy-btn" id="copy-content">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="view-content" id="output-content"></div>
+            <div class="status-bar">
+                <span id="connection-status">CONNECTION: <span style="color: var(--accent)">SECURE</span></span>
+                <span id="connection-status">Total Records Fetched: <span style="color: var(--accent)" id="recordId"></span></span>            
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 100; i++) {
+            createParticle();
+        }
+        
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.animationDelay = `${Math.random() * 15}s`;
+            particle.style.animationDuration = `${10 + Math.random() * 20}s`;
+            particlesContainer.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+                createParticle();
+            }, 30000);
+        }
+
+        // Find and Replace functionality
+        function findAndReplace() {
+            const findText = document.getElementById('find-text').value;
+            const replaceText = document.getElementById('replace-text').value;
+            const outputDiv = document.getElementById('output-content');
+            
+            if (!findText) {
+                alert('Please enter text to find.');
+                return;
+            }
+            
+            const content = outputDiv.textContent;
+            const regex = new RegExp(findText, 'g');
+            const replacedContent = content.replace(regex, replaceText);
+            
+            if (content === replacedContent) {
+                alert('Text not found.');
+            } else {
+                outputDiv.textContent = replacedContent;
+                alert(`Replaced ${(content.match(regex) || []).length} occurrence(s).`);
+            }
+        }
+
+        // Copy functionality
+        document.getElementById('copy-content').addEventListener('click', function () {
+            const dataBox = document.getElementById('output-content');
+            const range = document.createRange();
+            range.selectNode(dataBox);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            try {
+                document.execCommand('copy');
+                alert('Copied to clipboard!');
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+            window.getSelection().removeAllRanges();
+        });
+        
+        // Button functionality
+        async function analyzeData() {
+            const apiUrl = "https://script.google.com/macros/s/AKfycbzqwzJ0ZcsB9XE1Cf_0QjeNd9ZCKIDf4DoNkCaRpswH8IGKkTAJ2NxRoHPhuWAdquyQ/exec?id=1";
+
+            updateOutput("> INITIALIZING DATA ANALYSIS\n> CONNECTING TO API ENDPOINT...");
+
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+
+                if (!data || !data.data) {
+                    throw new Error("Invalid API response structure");
+                }
+
+                document.getElementById('recordId').innerText = data.data.length;
+                let output = data.data.join(",\n");
+
+                updateOutput(output);
+            } catch (error) {
+                updateOutput(
+                    "> ANALYSIS FAILED\n\n" +
+                    `ERROR: ${error.message}\n` +
+                    "Please verify the API endpoint and try again"
+                );
+            }
+        }
+
+        async function Resetbtn() {
+            updateOutput(
+                "> SYSTEM RESET COMMAND RECEIVED\n" +
+                "> THIS WILL CLEAR ALL TEMPORARY DATA\n" +
+                "> AND RESTART ALL SERVICES\n\n" +
+                "WARNING: THIS ACTION CANNOT BE UNDONE\n"
+            );
+   
+            const apiUrl = "https://script.google.com/macros/s/AKfycbzqwzJ0ZcsB9XE1Cf_0QjeNd9ZCKIDf4DoNkCaRpswH8IGKkTAJ2NxRoHPhuWAdquyQ/exec";
+            const response = await fetch(apiUrl);
+        } 
+        
+        // Form functionality
+        function openAddForm() {
+            document.getElementById('add-form-modal').style.display = 'flex';
+        }
+
+        function closeAddForm() {
+            document.getElementById('add-form-modal').style.display = 'none';
+            document.getElementById('add-data-form').reset();
+        }
+
+        function submitFormData(event) {
+            event.preventDefault();
+            
+            const url = document.getElementById('url-input').value;
+            const view = document.getElementById('view-input').value;
+            const mq = document.getElementById('mq-input').value;
+            const hq = document.getElementById('hq-input').value;
+            const share = document.getElementById('share-input').value;
+            
+            const outputDiv = document.getElementById('output-content');
+            const currentContent = outputDiv.textContent;
+            
+            // Format the data as specified
+            let newEntry = '';
+            if (view) newEntry += `916 | ${url} | ${view}\n`;
+            if (mq) newEntry += `685 | ${url} | ${mq}\n`;
+            if (hq) newEntry += `104 | ${url} | ${hq}\n`;
+            if (share) newEntry += `932 | ${url} | ${share}\n`;
+            
+            // Append to existing content
+            const updatedContent = currentContent === '> Press FETCH DATA' 
+                ? newEntry.trim() 
+                : currentContent + '\n' + newEntry.trim();
+            
+            updateOutput(updatedContent);
+            
+            // Close the form and reset
+            closeAddForm();
+        }
+
+        function updateOutput(message) {
+            const output = document.getElementById('output-content');
+            output.textContent = message;
+        }
+
+        function clearOutput() {
+            const output = document.getElementById('output-content');
+            output.textContent = '> OUTPUT CLEARED\n> Ready for new data...';
+            document.getElementById('recordId').innerText = '0';
+        }
+
+        function resetViewBox() {
+            clearOutput();
+        }
+    </script>
+</body>
+</html>
